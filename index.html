@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIC Premium Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffffff;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background-color: #00417C;
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            font-weight: 700;
+
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .calculator-card {
+            background: #f9f9f9;
+            border: 2px solid #00417C;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,65,124,0.1);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #00417C;
+            font-size: 14px;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #00417C;
+        }
+
+        .btn-calculate {
+            width: 100%;
+            padding: 15px;
+            background-color: #00417C;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-calculate:hover {
+            background-color: #003161;
+        }
+
+        .result-section {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            background: white;
+            border: 3px solid #00417C;
+            border-radius: 8px;
+        }
+
+        .result-section.show {
+            display: block;
+        }
+
+        .premium-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #00417C 0%, #0056a3 100%);
+            color: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .premium-display h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .premium-amount {
+            font-size: 42px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+
+        .premium-breakdown {
+            margin-top: 20px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            border-left: 4px solid #00417C;
+        }
+
+        .breakdown-label {
+            font-weight: 600;
+            color: #00417C;
+        }
+
+        .breakdown-value {
+            font-weight: 700;
+            color: #333;
+        }
+
+        footer {
+            margin-top: 50px;
+            padding: 30px 20px;
+            background-color: #00417C;
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+        }
+
+        .footer-links {
+            margin-top: 15px;
+        }
+
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+            margin: 0 15px;
+            font-size: 14px;
+            transition: opacity 0.3s;
+        }
+
+        .footer-links a:hover {
+            opacity: 0.8;
+            text-decoration: underline;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            font-size: 12px;
+            opacity: 0.8;
+            line-height: 1.5;
+        }
+
+   @media (max-width: 768px) {
+    .separate-containers .inside-article, .separate-containers .comments-area, .separate-containers .page-header, .separate-containers .paging-navigation, .one-container .site-content, .inside-page-header {
+         padding: 6px; 
+    }
+}
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 24px;
+            }
+
+            .calculator-card {
+                padding: 20px;
+            }
+
+            .premium-amount {
+                font-size: 32px;
+            }
+
+            .footer-links a {
+                display: block;
+                margin: 10px 0;
+            }
+
+            .breakdown-item {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>LIC Premium Calculator</h1>
+            <p>Calculate Your Life Insurance Premium Instantly</p>
+        </header>
+
+        <div class="calculator-card">
+            <form id="licForm">
+                <div class="form-group">
+                    <label for="age">Age (18-65 years)</label>
+                    <input type="number" id="age" name="age" min="18" max="65" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender" required>
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="sumAssured">Sum Assured (₹)</label>
+                    <input type="number" id="sumAssured" name="sumAssured" min="100000" step="50000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="policyTerm">Policy Term (years)</label>
+                    <input type="number" id="policyTerm" name="policyTerm" min="10" max="35" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="premiumPayingTerm">Premium Paying Term (years)</label>
+                    <input type="number" id="premiumPayingTerm" name="premiumPayingTerm" min="5" max="35" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="smoker">Smoking Status</label>
+                    <select id="smoker" name="smoker" required>
+                        <option value="">Select Status</option>
+                        <option value="no">Non-Smoker</option>
+                        <option value="yes">Smoker</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-calculate">Calculate Premium</button>
+            </form>
+
+            <div id="resultSection" class="result-section">
+                <div class="premium-display">
+                    <h2>Yearly Premium</h2>
+                    <div class="premium-amount" id="yearlyPremium">₹0</div>
+                </div>
+
+                <div class="premium-breakdown">
+                    <div class="breakdown-item">
+                        <span class="breakdown-label">Monthly Premium</span>
+                        <span class="breakdown-value" id="monthlyPremium">₹0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-label">Quarterly Premium</span>
+                        <span class="breakdown-value" id="quarterlyPremium">₹0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-label">Half-Yearly Premium</span>
+                        <span class="breakdown-value" id="halfYearlyPremium">₹0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-label">Total Premium (Over Policy Term)</span>
+                        <span class="breakdown-value" id="totalPremium">₹0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 LIC Premium Calculator. All Rights Reserved.</p>
+            <div class="footer-links">
+                <a href="https://liccalculator.info/" target="_blank">LIC Calculator</a>
+                <a href="https://liccalculator.info/privacy-policy/" target="_blank">Privacy Policy</a>
+                <a href="https://liccalculator.info/about-us/" target="_blank">About Us</a>
+                <a href="https://liccalculator.info/contact-us/" target="_blank">Contact Us</a>
+            </div>
+            <div class="disclaimer">
+                This calculator provides approximate premium estimates. Actual premiums may vary based on underwriting, medical examination, and LIC's current rates. Please visit the official LIC website or contact an LIC agent for accurate quotations.
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.getElementById('licForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const sumAssured = parseInt(document.getElementById('sumAssured').value);
+            const policyTerm = parseInt(document.getElementById('policyTerm').value);
+            const premiumPayingTerm = parseInt(document.getElementById('premiumPayingTerm').value);
+            const smoker = document.getElementById('smoker').value;
+
+            // Validation
+            if (premiumPayingTerm > policyTerm) {
+                alert('Premium Paying Term cannot be greater than Policy Term');
+                return;
+            }
+
+            if (age + policyTerm > 75) {
+                alert('Age at maturity cannot exceed 75 years');
+                return;
+            }
+
+            // Premium calculation based on LIC methodology
+            // Base rate per 1000 of sum assured (varies by age)
+            let baseRate;
+            if (age <= 25) {
+                baseRate = 18;
+            } else if (age <= 30) {
+                baseRate = 20;
+            } else if (age <= 35) {
+                baseRate = 24;
+            } else if (age <= 40) {
+                baseRate = 28;
+            } else if (age <= 45) {
+                baseRate = 35;
+            } else if (age <= 50) {
+                baseRate = 42;
+            } else if (age <= 55) {
+                baseRate = 52;
+            } else {
+                baseRate = 65;
+            }
+
+            // Adjust for policy term
+            const termFactor = 1 + ((policyTerm - 10) * 0.015);
+
+            // Adjust for premium paying term
+            const pptFactor = premiumPayingTerm / policyTerm;
+            const pptAdjustment = 1 / (pptFactor * 0.85 + 0.15);
+
+            // Smoking adjustment (smokers pay 20-30% more)
+            const smokingFactor = smoker === 'yes' ? 1.25 : 1.0;
+
+            // Gender adjustment (minimal difference in modern LIC policies)
+            const genderFactor = gender === 'female' ? 0.98 : 1.0;
+
+            // Calculate base premium
+            let basePremium = (sumAssured / 1000) * baseRate * termFactor * pptAdjustment * smokingFactor * genderFactor;
+
+            // Add GST (18%)
+            const gst = basePremium * 0.18;
+            const yearlyPremium = Math.round(basePremium + gst);
+
+            // Calculate other payment modes (with modal factors)
+            const halfYearlyPremium = Math.round(yearlyPremium * 0.506); // 50.6% of yearly
+            const quarterlyPremium = Math.round(yearlyPremium * 0.2555); // 25.55% of yearly
+            const monthlyPremium = Math.round(yearlyPremium * 0.0852); // 8.52% of yearly
+
+            // Total premium over premium paying term
+            const totalPremium = yearlyPremium * premiumPayingTerm;
+
+            // Display results
+            document.getElementById('yearlyPremium').textContent = '₹' + yearlyPremium.toLocaleString('en-IN');
+            document.getElementById('monthlyPremium').textContent = '₹' + monthlyPremium.toLocaleString('en-IN');
+            document.getElementById('quarterlyPremium').textContent = '₹' + quarterlyPremium.toLocaleString('en-IN');
+            document.getElementById('halfYearlyPremium').textContent = '₹' + halfYearlyPremium.toLocaleString('en-IN');
+            document.getElementById('totalPremium').textContent = '₹' + totalPremium.toLocaleString('en-IN');
+
+            // Show result section
+            document.getElementById('resultSection').classList.add('show');
+
+            // Smooth scroll to results
+            document.getElementById('resultSection').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        // Real-time validation for premium paying term
+        document.getElementById('policyTerm').addEventListener('input', function() {
+            const ppt = document.getElementById('premiumPayingTerm');
+            ppt.max = this.value;
+        });
+    </script>
+</body>
+</html>
